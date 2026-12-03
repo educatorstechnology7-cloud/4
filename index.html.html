@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ქართული მითოლოგია და AI — მე-10 კლასის AI წიგნიერების პიქსელ-თამაში</title>
+  <style>
+    :root {
+      --bg-dark: #0b1021;
+      --bg-panel: #151e38;
+      --bg-card: #1d294d;
+      --accent-gold: #ffd166;
+      --accent-cyan: #4cc9f0;
+      --accent-green: #06d6a0;
+      --accent-red: #ef476f;
+      --accent-purple: #b5179e;
+      --text-main: #f8f9fa;
+      --text-muted: #b8c4e0;
+      --pixel-border: #e0e8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #182346 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: "Noto Sans Georgian", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 1040px;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 5px 0 #050814;
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 2px solid #3c4f82;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-pill.gold { color: var(--accent-gold); border-color: #b88c28; }
+    .stat-pill.cyan { color: var(--accent-cyan); border-color: #2b7b99; }
+    .stat-pill.green { color: var(--accent-green); border-color: #1c8569; }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pixel-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      background: #283866;
+      border: 2px solid var(--pixel-border);
+      box-shadow: 0 3px 0 #090e1f;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      background: #354b87;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090e1f;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pixel-btn.primary {
+      background: #1b7f63;
+      border-color: #7bf1c8;
+      color: #ffffff;
+    }
+
+    .pixel-btn.primary:hover:not(:disabled) {
+      background: #229c7a;
+    }
+
+    .pixel-btn.gold {
+      background: #9e6b0b;
+      border-color: #ffe08a;
+      color: #fff9e6;
+    }
+
+    .pixel-btn.gold:hover:not(:disabled) {
+      background: #bf8211;
+    }
+
+    .pixel-btn.danger {
+      background: #8f233e;
+      border-color: #ff9cb4;
+    }
+
+    .level-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: rgba(21, 30, 56, 0.92);
+      border: 2px solid #394d80;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .lvl-tab {
+      background: var(--bg-card);
+      border: 2px solid #48609e;
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 6px 6px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.12s ease;
+    }
+
+    .lvl-tab:hover {
+      border-color: var(--accent-gold);
+      background: #273766;
+    }
+
+    .lvl-tab.active {
+      border-color: var(--accent-gold);
+      background: #2d3f75;
+      box-shadow: inset 0 0 0 1px var(--accent-gold);
+    }
+
+    .lvl-tab.completed {
+      border-color: var(--accent-green);
+    }
+
+    .lvl-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .lvl-tab-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lvl-tab-topic {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      background: #070b17;
+      border: 4px solid var(--pixel-border);
+      box-shadow: 0 8px 0 #04060d;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 540;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 23, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .overlay-layer.active {
+      display: flex;
+    }
+
+    .pixel-modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92%;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 6px 0 #050812;
+      border-radius: 6px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 2px solid #334678;
+      padding-bottom: 10px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #2b3d70;
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .modal-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .theory-box {
+      background: #10182e;
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .theory-box h4 {
+      margin: 0 0 6px;
+      color: var(--accent-cyan);
+      font-size: 0.95rem;
+    }
+
+    .key-terms-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .term-chip {
+      background: #1d2c54;
+      border: 1px solid #5976bd;
+      color: #e6efff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .challenge-box {
+      background: #121b33;
+      border: 2px solid #3c528c;
+      border-radius: 5px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scenario-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-main);
+      background: #1c294d;
+      border: 2px solid #4862a3;
+      border-radius: 4px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #27396b;
+      border-color: var(--accent-gold);
+    }
+
+    .option-btn.correct {
+      background: #14543e;
+      border-color: var(--accent-green);
+      color: #d9fff0;
+    }
+
+    .option-btn.wrong {
+      background: #61182c;
+      border-color: var(--accent-red);
+      color: #ffe0e8;
+    }
+
+    .feedback-box {
+      padding: 11px 13px;
+      border-radius: 4px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.good {
+      background: rgba(6, 214, 160, 0.14);
+      border: 1px solid var(--accent-green);
+      color: #c8ffef;
+    }
+
+    .feedback-box.bad {
+      background: rgba(239, 71, 111, 0.16);
+      border: 1px solid var(--accent-red);
+      color: #ffd4df;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #2e3f6b;
+    }
+
+    .glossary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+    }
+
+    .glossary-card {
+      background: #10182e;
+      border: 1px solid #3a5087;
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+
+    .glossary-card strong {
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    .glossary-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .cert-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pixel-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 8px 11px;
+      border-radius: 4px;
+      border: 2px solid var(--accent-cyan);
+      background: #0b1124;
+      color: #ffffff;
+    }
+
+    canvas#certCanvas {
+      width: 100%;
+      height: auto;
+      border: 2px solid var(--accent-gold);
+      border-radius: 4px;
+      background: #0d152b;
+    }
+
+    .mobile-controls {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-panel);
+      border: 2px solid #3c5187;
+      border-radius: 6px;
+      gap: 12px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 5px;
+    }
+
+    .pad-btn {
+      background: #253563;
+      border: 2px solid #d4defa;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pad-btn:active {
+      background: var(--accent-cyan);
+      color: #071024;
+    }
+
+    .action-btn-big {
+      height: 64px;
+      padding: 0 20px;
+      background: #1b7f63;
+      border: 2px solid #8cf7d4;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 780px) {
+      .level-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .mobile-controls {
+        display: flex;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .mobile-controls {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- ზედა სტატუს-პანელი -->
+    <header class="top-hud">
+      <div class="brand-title">
+        <span>⚔️</span>
+        <span>ქართული მითოლოგია &amp; AI — მე-10 კლასი</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill gold">⭐ ქულა: <span id="hudScore">0</span></div>
+        <div class="stat-pill green">🏅 დასრულებული: <span id="hudDone">0</span>/5</div>
+        <div class="stat-pill cyan">🎯 დონე: <span id="hudLevelName">1. ოჩოპინტრე</span></div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="pixel-btn" id="btnGlossary">📚 ცნობარი</button>
+        <button class="pixel-btn gold" id="btnCert">🎓 სერტიფიკატი</button>
+        <button class="pixel-btn" id="btnSound">🔊 ხმა: ჩართ.</button>
+        <button class="pixel-btn danger" id="btnReset">↺ განულება</button>
+      </div>
+    </header>
+
+    <!-- ყველა 5 დონის სწრაფი გადართვის პანელი -->
+    <nav class="level-bar" aria-label="დონეების არჩევა">
+      <button class="lvl-tab active" data-lvl="0" id="lvlTab0">
+        <div class="lvl-tab-top"><span>დონე 1</span><span id="lvlStatus0">ღია</span></div>
+        <div class="lvl-tab-name">🌲 ოჩოპინტრე</div>
+        <div class="lvl-tab-topic">მონაცემები და სწავლება</div>
+      </button>
+      <button class="lvl-tab" data-lvl="1" id="lvlTab1">
+        <div class="lvl-tab-top"><span>დონე 2</span><span id="lvlStatus1">ღია</span></div>
+        <div class="lvl-tab-name">🏔️ დალი</div>
+        <div class="lvl-tab-topic">Computer Vision &amp; Deepfake</div>
+      </button>
+      <button class="lvl-tab" data-lvl="2" id="lvlTab2">
+        <div class="lvl-tab-top"><span>დონე 3</span><span id="lvlStatus2">ღია</span></div>
+        <div class="lvl-tab-name">⛓️ ამირანი</div>
+        <div class="lvl-tab-topic">AI მიკერძოება და ეთიკა</div>
+      </button>
+      <button class="lvl-tab" data-lvl="3" id="lvlTab3">
+        <div class="lvl-tab-top"><span>დონე 4</span><span id="lvlStatus3">ღია</span></div>
+        <div class="lvl-tab-name">🏰 ქაჯები</div>
+        <div class="lvl-tab-topic">ჰალუცინაცია და ფაქტები</div>
+      </button>
+      <button class="lvl-tab" data-lvl="4" id="lvlTab4">
+        <div class="lvl-tab-top"><span>დონე 5</span><span id="lvlStatus4">ღია</span></div>
+        <div class="lvl-tab-name">🐉 სამთავიანი დევი</div>
+        <div class="lvl-tab-topic">Deep Learning &amp; Prompt</div>
+      </button>
+    </nav>
+
+    <!-- მთავარი პიქსელური Canvas -->
+    <div class="viewport-wrap">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- თეორიისა და დავალების მოდალური ფანჯარა -->
+      <div class="overlay-layer" id="levelOverlay">
+        <div class="pixel-modal">
+          <div class="modal-header">
+            <div>
+              <div class="modal-badge" id="modalBadge">მე-10 კლასი • AI წიგნიერება</div>
+              <h2 class="modal-title" id="modalTitle">დონის სათაური</h2>
+              <p class="modal-subtitle" id="modalSubtitle">პერსონაჟი და მითოლოგიური კონტექსტი</p>
+            </div>
+            <button class="pixel-btn" id="btnCloseModal">✕ რუკაზე დაბრუნება</button>
+          </div>
+
+          <!-- თეორიული მინი-კონსპექტი -->
+          <div class="theory-box" id="theorySection">
+            <h4 id="theoryHeading">📖 თეორიული ბლოკი</h4>
+            <div id="theoryBody"></div>
+            <div class="key-terms-row" id="theoryTerms"></div>
+          </div>
+
+          <!-- პრაქტიკული / ქეის-დავალება -->
+          <div class="challenge-box" id="challengeSection" style="display: none;">
+            <div class="scenario-tag" id="challengeStepLabel">დავალება 1 / 2</div>
+            <p class="question-text" id="challengeQuestion">კითხვა...</p>
+            <div class="options-grid" id="challengeOptions"></div>
+            <div class="feedback-box" id="challengeFeedback"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="pixel-btn" id="btnBackToTheory" style="display: none;">📖 თეორიის ნახვა</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="pixel-btn primary" id="btnStartChallenge">▶ დავალების დაწყება</button>
+              <button class="pixel-btn primary" id="btnNextQuestion" style="display: none;">შემდეგი კითხვა ➔</button>
+              <button class="pixel-btn gold" id="btnFinishLevel" style="display: none;">🏆 დონის დასრულება</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- სასწავლო ცნობარის ფანჯარა -->
+      <div class="overlay-layer" id="glossaryOverlay">
+        <div class="pixel-modal">
+          <div class="modal-header">
+            <div>
+              <div class="modal-badge">მე-10 კლასის სასწავლო ცნობარი</div>
+              <h2 class="modal-title">AI წიგნიერების ძირითადი ცნებები</h2>
+              <p class="modal-subtitle">სწრაფი კონსპექტი გაკვეთილისა და თამაშისთვის</p>
+            </div>
+            <button class="pixel-btn" id="btnCloseGlossary">✕ დახურვა</button>
+          </div>
+          <div class="glossary-list" id="glossaryGrid"></div>
+        </div>
+      </div>
+
+      <!-- სერტიფიკატის ფანჯარა -->
+      <div class="overlay-layer" id="certOverlay">
+        <div class="pixel-modal">
+          <div class="modal-header">
+            <div>
+              <div class="modal-badge">AI წიგნიერების წარმატება</div>
+              <h2 class="modal-title">🎓 მოსწავლის პიქსელ-სერტიფიკატი</h2>
+              <p class="modal-subtitle">ჩაწერე სახელი და გვარი და ჩამოტვირთე PNG სერტიფიკატი</p>
+            </div>
+            <button class="pixel-btn" id="btnCloseCert">✕ დახურვა</button>
+          </div>
+
+          <div class="cert-form-row">
+            <input type="text" id="studentNameInput" class="pixel-input" placeholder="შეიყვანე მოსწავლის სახელი და გვარი (მაგ.: ნინო ბერიძე)" maxlength="60" />
+            <button class="pixel-btn primary" id="btnUpdateCert">🖼 განახლება</button>
+            <button class="pixel-btn gold" id="btnDownloadCert">⬇ PNG ჩამოტვირთვა</button>
+          </div>
+
+          <canvas id="certCanvas" width="900" height="520"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- სენსორული მართვა მობილურისთვის -->
+    <div class="mobile-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="pad-btn" data-dir="up">▲</button>
+        <div></div>
+        <button class="pad-btn" data-dir="left">◀</button>
+        <button class="pad-btn" data-dir="down">▼</button>
+        <button class="pad-btn" data-dir="right">▶</button>
+      </div>
+      <button class="action-btn-big" id="mobileActionBtn">⚡ მოქმედება / დონე</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. მე-10 კლასის AI წიგნიერების 5 დონის მონაცემები (ქართული მითოლოგია)
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 0,
+        num: 1,
+        character: "ოჩოპინტრე",
+        title: "დონე 1: ოჩოპინტრე — მონაცემები და მანქანური სწავლება",
+        subtitle: "ტყის მცველის მონაცემთა ბაზა (Dataset & Training Data)",
+        badge: "მოდული 1 • მონაცემთა წიგნიერება",
+        mapPos: { x: 185, y: 215 },
+        themeColor: "#06d6a0",
+        spriteKey: "ochopintre",
+        theoryHeading: "📖 რას ვსწავლობთ: მონაცემთა ნაკრები (Dataset), ნიშნები (Features) და სწავლების ხარისხი",
+        theoryHtml: `
+          <p><strong>მანქანური სწავლების (Machine Learning)</strong> მოდელი სწავლობს მაგალითებზე. თუ საწვრთნელი მონაცემები (<em>Training Data</em>) არასრულია ან მხოლოდ ერთ ტიპის შემთხვევას მოიცავს, მოდელი რეალურ სამყაროში შეცდომებს დაუშვებს.</p>
+          <p><strong>ოჩოპინტრეს მითოლოგიურ ტყეში</strong> მოდელს უნდა განასხვავოს დაცული ტყის ბინადარი ცხოველები და ბრაკონიერის ხაფანგები. ხარისხიანი <strong>ნიშნების (Features)</strong> შერჩევა და მრავალფეროვანი მონაცემები კრიტიკულია.</p>
+        `,
+        terms: ["Dataset (მონაცემთა ნაკრები)", "Training Data", "Features (ნიშნები)", "Classification (კლასიფიკაცია)"],
+        takeaway: "AI სისტემის სიზუსტე პირდაპირ არის დამოკიდებული იმაზე, თუ რამდენად მრავალფეროვან და სწორად მონიშნულ მონაცემებზე ისწავლა მან.",
+        questions: [
+          {
+            scenario: "სიტუაცია 1/2 — მონაცემების შერჩევა ტყის სენსორებისთვის",
+            question: "ოჩოპინტრემ მოდელს ასწავლა ცხოველების ამოცნობა მხოლოდ დღის მზიან ფოტოებზე. რა მოხდება ღამით ან ნისლში?",
+            options: [
+              "მოდელის სიზუსტე მკვეთრად დაეცემა, რადგან ღამის/ნისლის ნიშნები საწვრთნელ მონაცემებში არ იყო",
+              "მოდელი ავტომატურად შექმნის ახალ სენსორებს და სიზუსტე 100%-მდე გაიზრდება",
+              "ფოტოს ფორმატი (JPG/PNG) შეცვლის ცხოველის ბიოლოგიურ სახეობას"
+            ],
+            correct: 0,
+            explanation: "თუ საწვრთნელ მონაცემებში არ არის წარმოდგენილი სხვადასხვა განათება და ამინდი, მოდელს უჭირს განზოგადება (Generalization)."
+          },
+          {
+            scenario: "სიტუაცია 2/2 — ზედმეტი ან არარელევანტური ნიშნის გაფილტვრა",
+            question: "რომელი ნიშანი (Feature) არის ყველაზე სასარგებლო ხაფანგის ამოსაცნობად?",
+            options: [
+              "კვირის დღე, როდესაც ფაილი დაერქვა სურათს",
+              "ლითონის კონტურის, ზამბარის და არაბუნებრივი გეომეტრიული ფორმის კომბინაცია",
+              "სურათის ფაილის ზომა კილობაიტებში"
+            ],
+            correct: 1,
+            explanation: "მოდელისთვის მნიშვნელოვანია ობიექტის შინაარსობრივი და ვიზუალური ნიშნები, და არა ფაილის ტექნიკური მეტამონაცემი."
+          }
+        ]
+      },
+      {
+        id: 1,
+        num: 2,
+        character: "დალი",
+        title: "დონე 2: დალი — კომპიუტერული ხედვა და Deepfake",
+        subtitle: "ნადირობის ქალღმერთის ილუზიები (Computer Vision & Synthetic Media)",
+        badge: "მოდული 2 • ვიზუალური და მედიაწიგნიერება",
+        mapPos: { x: 465, y: 135 },
+        themeColor: "#4cc9f0",
+        spriteKey: "dali",
+        theoryHeading: "📖 რას ვსწავლობთ: კომპიუტერული ხედვა (Computer Vision) და სინთეზური მედია (Deepfake)",
+        theoryHtml: `
+          <p><strong>კომპიუტერული ხედვა (Computer Vision)</strong> საშუალებას აძლევს AI-ს, გააანალიზოს პიქსელები, კიდეები, ფორმები და მოძრაობა სურათებსა და ვიდეოში.</p>
+          <p><strong>მითოლოგიაში დალი</strong> მონადირეებს მომაჯადოებელი ილუზიებით ატყუებს; თანამედროვე ციფრულ სამყაროში კი მსგავს ილუზიებს <strong>Deepfake</strong> და გენერაციული ვიდეო/აუდიო მოდელები ქმნიან.</p>
+        `,
+        terms: ["Computer Vision", "Deepfake", "Synthetic Media", "ვიზუალური ვერიფიკაცია"],
+        takeaway: "ნებისმიერი შთამბეჭდავი ვიდეო ან ფოტო გადამოწმებას საჭიროებს: დააკვირდი კიდეებს, ჩრდილებს, თითებს, ტექსტს და პირველწყაროს.",
+        questions: [
+          {
+            scenario: "სიტუაცია 1/2 — ილუზიური ვიდეოს შემოწმება",
+            question: "გავრცელდა ვიდეო, სადაც მთის მწვერვალზე მდგომი ადამიანის ჩრდილი სხვა მხარეს ეცემა, ვიდრე მზე ანათებს. რაზე მიანიშნებს ეს?",
+            options: [
+              "შესაძლოა საქმე გვქონდეს დამონტაჟებულ ან AI-გენერირებულ (Deepfake/Synthetic) კადრთან",
+              "ეს ნიშნავს, რომ კამერას ბატარეა უჯდება",
+              "ფიზიკის კანონები ციფრულ ეკრანზე არ მოქმედებს"
+            ],
+            correct: 0,
+            explanation: "განათების, ჩრდილების და არეკვლების შეუსაბამობა ხშირი ნიშანია სინთეზური ან მანიპულირებული ვიზუალური მასალისას."
+          },
+          {
+            scenario: "სიტუაცია 2/2 — უსაფრთხო ქცევა Deepfake-ის დროს",
+            question: "თუ სოციალურ ქსელში ნახე ცნობილი პირის ან მეგობრის ვიდეო, რომელიც სასწრაფოდ ფულის გადარიცხვას ან პაროლის გაცემას ითხოვს, რა უნდა გააკეთო?",
+            options: [
+              "დაუჯერო ვიდეოს, რადგან ხმა და სახე ეცნობა",
+              "გადაამოწმო სხვა, დამოუკიდებელი არხით (მაგ., პირდაპირი ზარით) და არ გაუზიარო სენსიტიური მონაცემები",
+              "გააზიარო ვიდეო სწრაფად, სანამ წაიშლება"
+            ],
+            correct: 1,
+            explanation: "ხმისა და სახის კლონირება დღეს შესაძლებელია, ამიტომ კრიტიკული მოთხოვნები ყოველთვის დამოუკიდებელი არხით უნდა გადამოწმდეს."
+          }
+        ]
+      },
+      {
+        id: 2,
+        num: 3,
+        character: "ამირანი",
+        title: "დონე 3: ამირანი — ალგორითმული მიკერძოება და ეთიკა",
+        subtitle: "ჯაჭვების გაწყვეტა და სამართლიანი AI (AI Bias & Fairness)",
+        badge: "მოდული 3 • AI ეთიკა და სამართლიანობა",
+        mapPos: { x: 745, y: 215 },
+        themeColor: "#ff9f1c",
+        spriteKey: "amirani",
+        theoryHeading: "📖 რას ვსწავლობთ: ალგორითმული მიკერძოება (Bias), სამართლიანობა და პასუხისმგებლობა",
+        theoryHtml: `
+          <p><strong>AI მიკერძოება (Algorithmic Bias)</strong> ნიშნავს სისტემის სისტემატურ მიკერძოებას რომელიმე ჯგუფის სასარგებლოდ ან საზიანოდ — ხშირად ისტორიული მონაცემების ან არასწორი დიზაინის გამო.</p>
+          <p><strong>ამირანი</strong> უსამართლო ბორკილებისგან გათავისუფლების სიმბოლოა; AI წიგნიერებაში კი ჩვენი ამოცანაა, ამოვიცნოთ და შევამციროთ უსამართლო ალგორითმული მიკერძოება.</p>
+        `,
+        terms: ["AI Bias (მიკერძოება)", "Fairness (სამართლიანობა)", "Accountability", "ეთიკური AI"],
+        takeaway: "AI არ არის „ავტომატურად ნეიტრალური“ — ის ირეკლავს მონაცემებსა და ადამიანურ გადაწყვეტილებებს, ამიტომ ადამიანის ზედამხედველობა აუცილებელია.",
+        questions: [
+          {
+            scenario: "სიტუაცია 1/2 — მიკერძოების წყაროს პოვნა",
+            question: "სასწავლო შერჩევის AI სისტემა წლების განმავლობაში უპირატესობას ანიჭებდა მხოლოდ დიდი ქალაქების აპლიკანტებს, რადგან წარსულში მხოლოდ მათ ჰქონდათ წვდომა კურსებზე. რა მოხდა?",
+            options: [
+              "ისტორიული უთანასწორობა გადავიდა საწვრთნელ მონაცემებში და AI-მ ის გაიმეორა",
+              "AI-მ თავად გადაწყვიტა, რომ რეგიონის მოსწავლეებს ნაკლები ნიჭი აქვთ",
+              "ეს შეცდომა მხოლოდ მონიტორის სიკაშკაშის ბრალია"
+            ],
+            correct: 0,
+            explanation: "როდესაც მოდელი სწავლობს ისტორიულად არათანაბარ მონაცემებზე, ის შეიძლება გახდეს მიკერძოებული (Biased)."
+          },
+          {
+            scenario: "სიტუაცია 2/2 — სამართლიანობის გაუმჯობესება",
+            question: "რომელი ნაბიჯი დაეხმარება გუნდს ალგორითმული მიკერძოების შემცირებაში?",
+            options: [
+              "მონაცემების დაბალანსება სხვადასხვა ჯგუფის წარმომადგენლებით და შედეგების ტესტირება სხვადასხვა ჯგუფზე",
+              "შედეგების დამალვა და ტესტირების გაუქმება",
+              "მხოლოდ ერთი კონკრეტული ჯგუფის მონაცემების დატოვება"
+            ],
+            correct: 0,
+            explanation: "მრავალფეროვანი მონაცემები, მიკერძოების აუდიტი და ადამიანური გადამოწმება ამცირებს დისკრიმინაციულ შეცდომებს."
+          }
+        ]
+      },
+      {
+        id: 3,
+        num: 4,
+        character: "ქაჯები",
+        title: "დონე 4: ქაჯები — AI ჰალუცინაცია და ფაქტების გადამოწმება",
+        subtitle: "ქაჯეთის ციხის მოჩვენებითი პასუხები (LLM Hallucinations & Fact-Checking)",
+        badge: "მოდული 4 • კრიტიკული აზროვნება და ფაქტები",
+        mapPos: { x: 295, y: 375 },
+        themeColor: "#ef476f",
+        spriteKey: "qaji",
+        theoryHeading: "📖 რას ვსწავლობთ: AI ჰალუცინაციები (Hallucinations) და წყაროების გადამოწმება",
+        theoryHtml: `
+          <p><strong>AI ჰალუცინაცია</strong> ხდება მაშინ, როდესაც ენობრივი მოდელი (LLM) ქმნის დამაჯერებლად ჟღერად, მაგრამ <strong>ფაქტობრივად მცდარ ან გამოგონილ</strong> ინფორმაციას (მაგ., არარსებულ წყაროს, თარიღს ან ციტატას).</p>
+          <p><strong>ქაჯეთის ციხეში</strong> თავდაჯერებული ტონი ხშირად ნიღბავს სიმართლის ნაკლებობას — მოსწავლემ ყოველთვის უნდა გადაამოწმოს პასუხი სანდო წყაროებით.</p>
+        `,
+        terms: ["AI Hallucination", "Fact-Checking", "Source Verification", "კრიტიკული აზროვნება"],
+        takeaway: "დამაჯერებელი ტონი არ ნიშნავს სიმართლეს. ფაქტები, ციტატები, თარიღები და ბმულები ყოველთვის გადაამოწმე პირველწყაროში.",
+        questions: [
+          {
+            scenario: "სიტუაცია 1/2 — გამოგონილი წყაროს ამოცნობა",
+            question: "AI ჩატბოტმა სკოლის რეფერატისთვის მოგცა წიგნის ზუსტი სათაური, ავტორი და გვერდის ნომერი, მაგრამ ონლაინ კატალოგში ასეთი წიგნი არ იძებნება. რა არის ეს?",
+            options: [
+              "AI ჰალუცინაცია — მოდელმა სტატისტიკურად სავარაუდო, მაგრამ გამოგონილი ბიბლიოგრაფიული მონაცემი დაწერა",
+              "ბიბლიოთეკის კატალოგის შეცდომა, რომლის იგნორირებაც შეიძლება",
+              "მოდელის „კრეატიული მეხსიერება“, რომელიც ყოველთვის ზუსტია"
+            ],
+            correct: 0,
+            explanation: "ენობრივი მოდელები პროგნოზირებენ სიტყვების თანმიმდევრობას და არ „ამოწმებენ ჭეშმარიტებას“ ფაქტების ბაზაში, თუ არ აქვთ შესაბამისი ინსტრუმენტი."
+          },
+          {
+            scenario: "სიტუაცია 2/2 — სწორი გადამოწმების სტრატეგია",
+            question: "როგორ მოიქცევი სასწავლო პროექტში AI-ის მიერ მოწოდებული ისტორიული ფაქტის გამოყენებამდე?",
+            options: [
+              "გადავამოწმებ სანდო სახელმძღვანელოში, ენციკლოპედიაში ან ოფიციალურ წყაროში",
+              "დავაკოპირებ პირდაპირ, რადგან პასუხი აკადემიური სტილით არის დაწერილი",
+              "შევცვლი მხოლოდ თარიღს შემთხვევითი რიცხვით"
+            ],
+            correct: 0,
+            explanation: "სანდო წყაროებთან შედარება (Cross-checking) AI წიგნიერების მთავარი უნარია."
+          }
+        ]
+      },
+      {
+        id: 4,
+        num: 5,
+        character: "სამთავიანი დევი",
+        title: "დონე 5: სამთავიანი დევი — Deep Learning, Prompt & Privacy",
+        subtitle: "ფინალური გამოწვევა სამ თავთან (Deep Learning, Prompt Engineering, Data Privacy)",
+        badge: "მოდული 5 • ფინალური სინთეზი",
+        mapPos: { x: 655, y: 380 },
+        themeColor: "#b5179e",
+        spriteKey: "devi",
+        theoryHeading: "📖 რას ვსწავლობთ: ღრმა სწავლება (Deep Learning), ზუსტი Prompt და მონაცემთა დაცვა",
+        theoryHtml: `
+          <p><strong>ღრმა სწავლება (Deep Learning)</strong> იყენებს მრავალშრიან ნეირონულ ქსელებს რთული ნიმუშების ამოსაცნობად (ტექსტი, ხმა, გამოსახულება).</p>
+          <p>ეფექტური მუშაობისთვის საჭიროა <strong>მკაფიო კონტექსტისა და ინსტრუქციის მიცემა (Prompt Engineering)</strong>, ხოლო <strong>პირადი მონაცემების (Privacy)</strong> დასაცავად არასდროს უნდა ჩაწერო პაროლები, პირადი ნომრები ან კონფიდენციალური ინფორმაცია.</p>
+        `,
+        terms: ["Deep Learning", "Prompt Engineering", "Data Privacy", "ადამიანის კონტროლი"],
+        takeaway: "მკაფიო ინსტრუქცია, მონაცემთა კონფიდენციალურობის დაცვა და კრიტიკული შემოწმება გაძლევს ძალას, AI გამოიყენო უსაფრთხოდ და შემოქმედებითად.",
+        questions: [
+          {
+            scenario: "სიტუაცია 1/3 — I თავი: Deep Learning & Prompt Engineering",
+            question: "რომელი prompt არის ყველაზე ეფექტური მე-10 კლასის სასწავლო თემის ასახსნელად?",
+            options: [
+              "„ამიხსენი AI ჰალუცინაცია მე-10 კლასის მოსწავლისთვის 3 მოკლე წინადადებით და მომიყვანე 1 ყოველდღიური მაგალითი.“",
+              "„AI“",
+              "„ყველაფერი მითხარი კომპიუტერებზე“"
+            ],
+            correct: 0,
+            explanation: "კარგი Prompt აზუსტებს როლს/აუდიტორიას, ამოცანას, ფორმატსა და მაგალითის საჭიროებას."
+          },
+          {
+            scenario: "სიტუაცია 2/3 — II თავი: Data Privacy (მონაცემთა უსაფრთხოება)",
+            question: "რომელი ინფორმაციის ჩაწერაა დაუშვებელი საჯარო AI ჩატბოტში?",
+            options: [
+              "სასწავლო კითხვა ალგორითმების მუშაობის პრინციპზე",
+              "საკუთარი ან სხვისი პაროლი, პირადი ნომერი, მისამართი ან დახურული სასკოლო/პირადი მონაცემები",
+              "ზოგადი განმარტება ტერმინისთვის „ნეირონული ქსელი“"
+            ],
+            correct: 1,
+            explanation: "პერსონალური და კონფიდენციალური მონაცემების შეყვანა საჯარო AI სერვისებში ქმნის პრივატულობისა და უსაფრთხოების რისკს."
+          },
+          {
+            scenario: "სიტუაცია 3/3 — III თავი: Deep Learning-ის არსი",
+            question: "რით განსხვავდება Deep Learning მარტივი წესებზე დაფუძნებული (if-else) პროგრამისგან?",
+            options: [
+              "Deep Learning სწავლობს ნიმუშებს მონაცემთა დიდი მოცულობიდან მრავალშრიანი ქსელის მეშვეობით, ნაცვლად იმისა, რომ ადამიანმა ყველა წესი ხელით ჩაწეროს",
+              "Deep Learning საერთოდ არ საჭიროებს მონაცემებს და ელექტროენერგიას",
+              "Deep Learning მხოლოდ კალკულატორის ფუნქციას ასრულებს"
+            ],
+            correct: 0,
+            explanation: "ღრმა ნეირონული ქსელები იერარქიულად სწავლობენ ნიშნებს მონაცემებიდან, რაც ეფექტურია სურათების, მეტყველებისა და ტექსტის დამუშავებისას."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 8-ბიტიანი ხმის სინთეზატორი (Web Audio API — ოფლაინ)
+    // =========================================================================
+    const soundEngine = {
+      enabled: true,
+      ctx: null,
+      ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      tone(freq, duration = 0.11, type = "square", delay = 0, gainVal = 0.06) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      step() { this.tone(240, 0.045, "square", 0, 0.03); },
+      select() { this.tone(520, 0.08, "square", 0, 0.05); },
+      correct() {
+        this.tone(523.25, 0.09, "square", 0, 0.06);
+        this.tone(659.25, 0.09, "square", 0.09, 0.06);
+        this.tone(783.99, 0.16, "square", 0.18, 0.06);
+      },
+      wrong() {
+        this.tone(210, 0.14, "sawtooth", 0, 0.06);
+        this.tone(155, 0.2, "sawtooth", 0.13, 0.06);
+      },
+      levelWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.tone(f, 0.12, "square", idx * 0.1, 0.065);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. თამაშის მდგომარეობა (ყველა დონე თავიდანვე გახსნილია)
+    // =========================================================================
+    const STORAGE_KEY = "geo_myth_ai_10th_grade_v1";
+
+    const state = {
+      score: 0,
+      completed: [false, false, false, false, false],
+      bestAccuracy: [0, 0, 0, 0, 0],
+      currentLevelIdx: 0,
+      studentName: "",
+      player: { x: 480, y: 270, vx: 0, vy: 0, speed: 235, facing: "down", animTick: 0 },
+      keys: { up: false, down: false, left: false, right: false },
+      particles: [],
+      modal: {
+        levelIdx: 0,
+        mode: "theory", // "theory" | "challenge" | "summary"
+        qIndex: 0,
+        correctCount: 0,
+        answered: false
+      }
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          score: state.score,
+          completed: state.completed,
+          bestAccuracy: state.bestAccuracy,
+          studentName: state.studentName
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.score === "number") state.score = parsed.score;
+        if (Array.isArray(parsed.completed) && parsed.completed.length === 5) {
+          state.completed = parsed.completed.map(Boolean);
+        }
+        if (Array.isArray(parsed.bestAccuracy) && parsed.bestAccuracy.length === 5) {
+          state.bestAccuracy = parsed.bestAccuracy.map(n => Number(n) || 0);
+        }
+        if (typeof parsed.studentName === "string") state.studentName = parsed.studentName;
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. პიქსელ-არტ სპრაიტების გენერატორი (Canvas 2D)
+    // =========================================================================
+    function drawPixelMatrix(ctx, matrix, palette, x, y, pxSize) {
+      for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (ch === "." || !palette[ch]) continue;
+          ctx.fillStyle = palette[ch];
+          ctx.fillRect(
+            Math.round(x + c * pxSize),
+            Math.round(y + r * pxSize),
+            pxSize,
+            pxSize
+          );
+        }
+      }
+    }
+
+    const SPRITES = {
+      hero: {
+        px: 4,
+        palette: {
+          H: "#4cc9f0",
+          S: "#ffd166",
+          F: "#ffcdb2",
+          E: "#0b1021",
+          C: "#3a56a8",
+          B: "#8d5524"
+        },
+        rows: [
+          "....HHHH....",
+          "...HHHHHH...",
+          "..SSSSSSSS..",
+          "...FFFFFF...",
+          "...FE..EF...",
+          "...FFFFFF...",
+          "..CCCCCCCC..",
+          ".CC.CCCC.CC.",
+          ".CC.CCCC.CC.",
+          "....CCCC....",
+          "...BB..BB...",
+          "..BB....BB.."
+        ]
+      },
+      ochopintre: {
+        px: 4,
+        palette: {
+          M: "#2b9348",
+          L: "#80ed99",
+          F: "#d4a373",
+          E: "#14213d",
+          W: "#6f4518"
+        },
+        rows: [
+          "...MMMMMM...",
+          "..MMLLLLMM..",
+          "..FFFFFFFF..",
+          "..FE....EF..",
+          "..FFFFFFFF..",
+          ".WWMMMMMMWW.",
+          "WW.MMMMMM.WW",
+          "...MMMMMM...",
+          "....WW..WW..",
+          "...WW....WW.",
+          "..WW......WW"
+        ]
+      },
+      dali: {
+        px: 4,
+        palette: {
+          G: "#ffd166",
+          Y: "#fff3b0",
+          F: "#ffe5d9",
+          E: "#1b263b",
+          R: "#00b4d8",
+          W: "#caf0f8"
+        },
+        rows: [
+          "...GGGGGG...",
+          "..GGYYYYGG..",
+          "..GGFFFFGG..",
+          "...FE..EF...",
+          "...FFFFFF...",
+          "..RRRRRRRR..",
+          ".WW.RRRR.WW.",
+          "....RRRR....",
+          "...RR..RR...",
+          "...WW..WW..."
+        ]
+      },
+      amirani: {
+        px: 4,
+        palette: {
+          O: "#ff9f1c",
+          Y: "#ffbf69",
+          F: "#f4a261",
+          E: "#1d1e2c",
+          C: "#9e2a2b",
+          G: "#adb5bd"
+        },
+        rows: [
+          "...OOOOOO...",
+          "..OOYYYYOO..",
+          "..FFFFFFFF..",
+          "...FE..EF...",
+          "...FFFFFF...",
+          ".GGCCCCCCGG.",
+          "GG..CCCC..GG",
+          "....CCCC....",
+          "...CC..CC...",
+          "..CC....CC.."
+        ]
+      },
+      qaji: {
+        px: 4,
+        palette: {
+          P: "#b5179e",
+          L: "#f72585",
+          D: "#3a0ca3",
+          E: "#ffe66d",
+          B: "#1a1423"
+        },
+        rows: [
+          "..PP....PP..",
+          "...PPPPPP...",
+          "..PPPPPPPP..",
+          "..FE....EF..",
+          "..PPPPPPPP..",
+          ".BBDDDDDDBB.",
+          "...DDDDDD...",
+          "....DD..DD..",
+          "...LL....LL."
+        ]
+      },
+      devi: {
+        px: 4,
+        palette: {
+          R: "#ef476f",
+          M: "#9b2226",
+          Y: "#ffd166",
+          E: "#ffffff",
+          D: "#2b0912"
+        },
+        rows: [
+          ".RR..RR..RR.",
+          "RRR.RRRR.RRR",
+          ".RREERREERR.",
+          "..RRRRRRRR..",
+          ".MMRRRRRRMM.",
+          "MM.MMMMMM.MM",
+          "...MMMMMM...",
+          "..MM....MM..",
+          ".YY......YY."
+        ]
+      }
+    };
+
+    function spawnBurst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 55 + Math.random() * 120;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.55 + Math.random() * 0.35,
+          maxLife: 0.9,
+          size: 4 + Math.floor(Math.random() * 4),
+          color
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. UI სინქრონიზაცია და მოდალების მართვა
+    // =========================================================================
+    const hudScore = document.getElementById("hudScore");
+    const hudDone = document.getElementById("hudDone");
+    const hudLevelName = document.getElementById("hudLevelName");
+
+    function updateHUD() {
+      hudScore.textContent = state.score;
+      const doneCount = state.completed.filter(Boolean).length;
+      hudDone.textContent = doneCount;
+
+      const activeLvl = LEVELS[state.currentLevelIdx] || LEVELS[0];
+      hudLevelName.textContent = `${activeLvl.num}. ${activeLvl.character}`;
+
+      for (let i = 0; i < LEVELS.length; i++) {
+        const tab = document.getElementById(`lvlTab${i}`);
+        const st = document.getElementById(`lvlStatus${i}`);
+        tab.classList.toggle("active", i === state.currentLevelIdx);
+        tab.classList.toggle("completed", state.completed[i]);
+        st.textContent = state.completed[i] ? "✓ გავლილი" : "ღია";
+        st.style.color = state.completed[i] ? "#06d6a0" : "#4cc9f0";
+      }
+    }
+
+    const levelOverlay = document.getElementById("levelOverlay");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const theorySection = document.getElementById("theorySection");
+    const theoryHeading = document.getElementById("theoryHeading");
+    const theoryBody = document.getElementById("theoryBody");
+    const theoryTerms = document.getElementById("theoryTerms");
+    const challengeSection = document.getElementById("challengeSection");
+    const challengeStepLabel = document.getElementById("challengeStepLabel");
+    const challengeQuestion = document.getElementById("challengeQuestion");
+    const challengeOptions = document.getElementById("challengeOptions");
+    const challengeFeedback = document.getElementById("challengeFeedback");
+
+    const btnBackToTheory = document.getElementById("btnBackToTheory");
+    const btnStartChallenge = document.getElementById("btnStartChallenge");
+    const btnNextQuestion = document.getElementById("btnNextQuestion");
+    const btnFinishLevel = document.getElementById("btnFinishLevel");
+
+    function openLevelModal(levelIdx, startInChallenge = false) {
+      const lvl = LEVELS[levelIdx];
+      if (!lvl) return;
+
+      state.currentLevelIdx = levelIdx;
+      state.player.x = lvl.mapPos.x;
+      state.player.y = Math.min(470, lvl.mapPos.y + 46);
+      updateHUD();
+      saveState();
+
+      state.modal = {
+        levelIdx,
+        mode: startInChallenge ? "challenge" : "theory",
+        qIndex: 0,
+        correctCount: 0,
+        answered: false
+      };
+
+      modalBadge.textContent = lvl.badge;
+      modalTitle.textContent = lvl.title;
+      modalSubtitle.textContent = lvl.subtitle;
+      theoryHeading.textContent = lvl.theoryHeading;
+      theoryBody.innerHTML = lvl.theoryHtml;
+      theoryTerms.innerHTML = lvl.terms.map(t => `<span class="term-chip">${t}</span>`).join("");
+
+      if (startInChallenge) {
+        renderChallengeStep();
+      } else {
+        showTheoryView();
+      }
+
+      levelOverlay.classList.add("active");
+      soundEngine.select();
+    }
+
+    function showTheoryView() {
+      state.modal.mode = "theory";
+      theorySection.style.display = "block";
+      challengeSection.style.display = "none";
+      btnBackToTheory.style.display = "none";
+      btnNextQuestion.style.display = "none";
+      btnFinishLevel.style.display = "none";
+      btnStartChallenge.style.display = "inline-block";
+    }
+
+    function renderChallengeStep() {
+      const lvl = LEVELS[state.modal.levelIdx];
+      const q = lvl.questions[state.modal.qIndex];
+      state.modal.mode = "challenge";
+      state.modal.answered = false;
+
+      theorySection.style.display = "none";
+      challengeSection.style.display = "flex";
+      btnStartChallenge.style.display = "none";
+      btnBackToTheory.style.display = "inline-block";
+      btnNextQuestion.style.display = "none";
+      btnFinishLevel.style.display = "none";
+
+      challengeStepLabel.textContent = `${q.scenario} • კითხვა ${state.modal.qIndex + 1} / ${lvl.questions.length}`;
+      challengeQuestion.textContent = q.question;
+      challengeFeedback.className = "feedback-box";
+      challengeFeedback.textContent = "";
+      challengeOptions.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleAnswerSelection(idx, btn));
+        challengeOptions.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelection(chosenIdx, clickedBtn) {
+      if (state.modal.answered) return;
+      state.modal.answered = true;
+
+      const lvl = LEVELS[state.modal.levelIdx];
+      const q = lvl.questions[state.modal.qIndex];
+      const allBtns = challengeOptions.querySelectorAll(".option-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const isCorrect = chosenIdx === q.correct;
+      if (isCorrect) {
+        state.modal.correctCount += 1;
+        state.score += 100;
+        clickedBtn.classList.add("correct");
+        challengeFeedback.className = "feedback-box show good";
+        challengeFeedback.innerHTML = `<strong>✅ სწორია! (+100 ქულა)</strong><br>${q.explanation}`;
+        soundEngine.correct();
+        spawnBurst(lvl.mapPos.x, lvl.mapPos.y, lvl.themeColor, 18);
+      } else {
+        clickedBtn.classList.add("wrong");
+        if (allBtns[q.correct]) allBtns[q.correct].classList.add("correct");
+        challengeFeedback.className = "feedback-box show bad";
+        challengeFeedback.innerHTML = `<strong>❌ გადაამოწმე პასუხი</strong><br>${q.explanation}`;
+        soundEngine.wrong();
+      }
+
+      updateHUD();
+      saveState();
+
+      const hasMore = state.modal.qIndex < lvl.questions.length - 1;
+      if (hasMore) {
+        btnNextQuestion.style.display = "inline-block";
+      } else {
+        btnFinishLevel.style.display = "inline-block";
+      }
+    }
+
+    btnStartChallenge.addEventListener("click", () => {
+      state.modal.qIndex = 0;
+      state.modal.correctCount = 0;
+      renderChallengeStep();
+      soundEngine.select();
+    });
+
+    btnBackToTheory.addEventListener("click", () => {
+      showTheoryView();
+      soundEngine.select();
+    });
+
+    btnNextQuestion.addEventListener("click", () => {
+      state.modal.qIndex += 1;
+      renderChallengeStep();
+      soundEngine.select();
+    });
+
+    btnFinishLevel.addEventListener("click", () => {
+      const lvl = LEVELS[state.modal.levelIdx];
+      const totalQ = lvl.questions.length;
+      const acc = Math.round((state.modal.correctCount / totalQ) * 100);
+
+      if (!state.completed[lvl.id]) {
+        state.score += 150; // ბონუსი დონის დასრულებისთვის
+      }
+      state.completed[lvl.id] = true;
+      if (acc > state.bestAccuracy[lvl.id]) {
+        state.bestAccuracy[lvl.id] = acc;
+      }
+
+      updateHUD();
+      saveState();
+      soundEngine.levelWin();
+
+      theorySection.style.display = "block";
+      challengeSection.style.display = "flex";
+      challengeOptions.innerHTML = "";
+      btnBackToTheory.style.display = "none";
+      btnNextQuestion.style.display = "none";
+      btnFinishLevel.style.display = "none";
+      btnStartChallenge.style.display = "inline-block";
+      btnStartChallenge.textContent = "↻ ხელახლა გავლა";
+
+      challengeStepLabel.textContent = `🏆 დონე ${lvl.num} დასრულებულია!`;
+      challengeQuestion.textContent = `სწორი პასუხები: ${state.modal.correctCount} / ${totalQ} (${acc}%)`;
+      challengeFeedback.className = "feedback-box show good";
+      challengeFeedback.innerHTML = `<strong>💡 საკვანძო დასკვნა (Takeaway):</strong> ${lvl.takeaway}`;
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      levelOverlay.classList.remove("active");
+      btnStartChallenge.textContent = "▶ დავალების დაწყება";
+      soundEngine.select();
+    });
+
+    // =========================================================================
+    // 6. სასწავლო ცნობარი (Glossary)
+    // =========================================================================
+    const glossaryOverlay = document.getElementById("glossaryOverlay");
+    const glossaryGrid = document.getElementById("glossaryGrid");
+
+    const GLOSSARY_ITEMS = [
+      { term: "Dataset & Training Data", desc: "მაგალითების ერთობლიობა, რომელზეც მანქანური სწავლების მოდელი სწავლობს კანონზომიერებებს." },
+      { term: "Features (ნიშნები)", desc: "მონაცემის მახასიათებლები, რომლებსაც მოდელი იყენებს პროგნოზის ან კლასიფიკაციისთვის." },
+      { term: "Computer Vision", desc: "AI მიმართულება, რომელიც სურათებისა და ვიდეოების ანალიზსა და ამოცნობას ემსახურება." },
+      { term: "Deepfake / Synthetic Media", desc: "ხელოვნური ინტელექტით შექმნილი ან შეცვლილი ვიდეო, აუდიო ან გამოსახულება." },
+      { term: "AI Bias (მიკერძოება)", desc: "ალგორითმის ან მონაცემების მიკერძოება, რაც არათანაბარ ან უსამართლო შედეგს იწვევს." },
+      { term: "AI Hallucination", desc: "მოდელის მიერ დამაჯერებლად წარმოთქმული, მაგრამ ფაქტობრივად მცდარი ან გამოგონილი პასუხი." },
+      { term: "Deep Learning", desc: "მრავალშრიანი ნეირონული ქსელების გამოყენება რთული მონაცემების (ტექსტი, ხმა, ფოტო) დასამუშავებლად." },
+      { term: "Prompt Engineering & Privacy", desc: "ზუსტი, კონტექსტური ინსტრუქციის ფორმულირება და პირადი მონაცემების დაცვა AI-სთან მუშაობისას." }
+    ];
+
+    function renderGlossary() {
+      glossaryGrid.innerHTML = GLOSSARY_ITEMS.map(item => `
+        <div class="glossary-card">
+          <strong>${item.term}</strong>
+          <p>${item.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btnGlossary").addEventListener("click", () => {
+      renderGlossary();
+      glossaryOverlay.classList.add("active");
+      soundEngine.select();
+    });
+
+    document.getElementById("btnCloseGlossary").addEventListener("click", () => {
+      glossaryOverlay.classList.remove("active");
+      soundEngine.select();
+    });
+
+    // =========================================================================
+    // 7. პიქსელ-სერტიფიკატის გენერატორი (PNG ჩამოტვირთვა)
+    // =========================================================================
+    const certOverlay = document.getElementById("certOverlay");
+    const studentNameInput = document.getElementById("studentNameInput");
+    const certCanvas = document.getElementById("certCanvas");
+
+    function drawCertificate() {
+      const ctx = certCanvas.getContext("2d");
+      const w = certCanvas.width;
+      const h = certCanvas.height;
+
+      ctx.fillStyle = "#0e172e";
+      ctx.fillRect(0, 0, w, h);
+
+      // ორმაგი პიქსელური ჩარჩო
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+
+      ctx.strokeStyle = "#4cc9f0";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(30, 30, w - 60, h - 60);
+
+      const doneCount = state.completed.filter(Boolean).length;
+      const pct = Math.round((doneCount / LEVELS.length) * 100);
+      const rawName = (studentNameInput.value || state.studentName || "").trim();
+      const displayName = rawName || "AI წიგნიერების მკვლევარი";
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4cc9f0";
+      ctx.font = "bold 18px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText("მე-10 კლასის AI წიგნიერების პროგრამა • ქართული მითოლოგია & AI", w / 2, 82);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "bold 36px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText("სერტიფიკატი", w / 2, 132);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "18px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText("გადაეცემა მოსწავლეს:", w / 2, 182);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 34px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText(displayName, w / 2, 232);
+
+      ctx.fillStyle = "#06d6a0";
+      ctx.font = "bold 20px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText(
+        `დასრულებული მოდულები: ${doneCount} / 5 (${pct}%)  •  ქულა: ${state.score}`,
+        w / 2,
+        282
+      );
+
+      // 5 მოდულის სტატუს-ბარათები
+      const boxW = 148;
+      const gap = 14;
+      const startX = (w - (boxW * 5 + gap * 4)) / 2;
+      LEVELS.forEach((lvl, idx) => {
+        const bx = startX + idx * (boxW + gap);
+        const by = 318;
+        const ok = state.completed[idx];
+
+        ctx.fillStyle = ok ? "#13382e" : "#18223d";
+        ctx.fillRect(bx, by, boxW, 82);
+
+        ctx.strokeStyle = ok ? "#06d6a0" : "#48609e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, boxW, 82);
+
+        ctx.fillStyle = ok ? "#7bf1c8" : "#94a3b8";
+        ctx.font = "bold 13px 'Noto Sans Georgian', sans-serif";
+        ctx.fillText(`დონე ${lvl.num}: ${lvl.character}`, bx + boxW / 2, by + 28);
+
+        ctx.fillStyle = ok ? "#ffffff" : "#64748b";
+        ctx.font = "bold 14px 'Noto Sans Georgian', sans-serif";
+        ctx.fillText(ok ? "✓ შესრულებულია" : "ღია მოდული", bx + boxW / 2, by + 56);
+      });
+
+      const dateStr = new Date().toLocaleDateString("ka-GE");
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "15px 'Noto Sans Georgian', sans-serif";
+      ctx.fillText(`თარიღი: ${dateStr}  •  ყველა 5 დონე ხელმისაწვდომია თავისუფალი სწავლებისთვის`, w / 2, 456);
+    }
+
+    document.getElementById("btnCert").addEventListener("click", () => {
+      studentNameInput.value = state.studentName || "";
+      drawCertificate();
+      certOverlay.classList.add("active");
+      soundEngine.select();
+    });
+
+    document.getElementById("btnUpdateCert").addEventListener("click", () => {
+      state.studentName = studentNameInput.value.trim();
+      saveState();
+      drawCertificate();
+      soundEngine.select();
+    });
+
+    document.getElementById("btnDownloadCert").addEventListener("click", () => {
+      state.studentName = studentNameInput.value.trim();
+      saveState();
+      drawCertificate();
+      const link = document.createElement("a");
+      const safeName = (state.studentName || "AI_Literacy_Certificate").replace(/[^\wა-ჰ\-]+/g, "_");
+      link.download = `${safeName}_certificate.png`;
+      link.href = certCanvas.toDataURL("image/png");
+      link.click();
+      soundEngine.correct();
+    });
+
+    document.getElementById("btnCloseCert").addEventListener("click", () => {
+      certOverlay.classList.remove("active");
+      soundEngine.select();
+    });
+
+    // =========================================================================
+    // 8. ხმის ჩართვა/გამორთვა, განულება და დონეების სწრაფი გადართვა
+    // =========================================================================
+    const btnSound = document.getElementById("btnSound");
+    btnSound.addEventListener("click", () => {
+      soundEngine.enabled = !soundEngine.enabled;
+      btnSound.textContent = soundEngine.enabled ? "🔊 ხმა: ჩართ." : "🔇 ხმა: გამორთ.";
+      if (soundEngine.enabled) soundEngine.select();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.score = 0;
+      state.completed = [false, false, false, false, false];
+      state.bestAccuracy = [0, 0, 0, 0, 0];
+      state.currentLevelIdx = 0;
+      state.player.x = 480;
+      state.player.y = 270;
+      saveState();
+      updateHUD();
+      soundEngine.select();
+    });
+
+    document.querySelectorAll(".lvl-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const idx = Number(tab.dataset.lvl);
+        openLevelModal(idx, false);
+      });
+    });
+
+    // =========================================================================
+    // 9. მართვა (კლავიატურა + სენსორული ღილაკები + Canvas კლიკი)
+    // =========================================================================
+    function setDir(dir, isDown) {
+      if (dir === "up") state.keys.up = isDown;
+      if (dir === "down") state.keys.down = isDown;
+      if (dir === "left") state.keys.left = isDown;
+      if (dir === "right") state.keys.right = isDown;
+    }
+
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "w"].includes(k)) { setDir("up", true); e.preventDefault(); }
+      if (["arrowdown", "s"].includes(k)) { setDir("down", true); e.preventDefault(); }
+      if (["arrowleft", "a"].includes(k)) { setDir("left", true); e.preventDefault(); }
+      if (["arrowright", "d"].includes(k)) { setDir("right", true); e.preventDefault(); }
+
+      // სწრაფი გადართვა 1-5 ღილაკებით როცა მოდალი დახურულია
+      if (!levelOverlay.classList.contains("active") && ["1", "2", "3", "4", "5"].includes(k)) {
+        openLevelModal(Number(k) - 1, false);
+      }
+      if (!levelOverlay.classList.contains("active") && (k === " " || k === "enter" || k === "e")) {
+        triggerNearestLevel();
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "w"].includes(k)) setDir("up", false);
+      if (["arrowdown", "s"].includes(k)) setDir("down", false);
+      if (["arrowleft", "a"].includes(k)) setDir("left", false);
+      if (["arrowright", "d"].includes(k)) setDir("right", false);
+    });
+
+    document.querySelectorAll(".pad-btn").forEach(btn => {
+      const dir = btn.dataset.dir;
+      const press = ev => { ev.preventDefault(); setDir(dir, true); };
+      const release = ev => { ev.preventDefault(); setDir(dir, false); };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+    });
+
+    function getNearestLevelIndex(maxDist = 115) {
+      let bestIdx = -1;
+      let bestD = Infinity;
+      LEVELS.forEach((lvl, idx) => {
+        const d = Math.hypot(state.player.x - lvl.mapPos.x, state.player.y - lvl.mapPos.y);
+        if (d < bestD) {
+          bestD = d;
+          bestIdx = idx;
+        }
+      });
+      return bestD <= maxDist ? bestIdx : state.currentLevelIdx;
+    }
+
+    function triggerNearestLevel() {
+      const idx = getNearestLevelIndex(125);
+      openLevelModal(idx >= 0 ? idx : 0, false);
+    }
+
+    document.getElementById("mobileActionBtn").addEventListener("click", triggerNearestLevel);
+
+    const gameCanvas = document.getElementById("gameCanvas");
+    gameCanvas.addEventListener("click", ev => {
+      if (levelOverlay.classList.contains("active")) return;
+      const rect = gameCanvas.getBoundingClientRect();
+      const scaleX = gameCanvas.width / rect.width;
+      const scaleY = gameCanvas.height / rect.height;
+      const cx = (ev.clientX - rect.left) * scaleX;
+      const cy = (ev.clientY - rect.top) * scaleY;
+
+      // თუ მომხმარებელმა კონკრეტულ პერსონაჟზე დააჭირა, გაიხსნას ის დონე
+      for (let i = 0; i < LEVELS.length; i++) {
+        const p = LEVELS[i].mapPos;
+        if (Math.hypot(cx - p.x, cy - p.y) <= 58) {
+          openLevelModal(i, false);
+          return;
+        }
+      }
+
+      // სხვა შემთხვევაში გმირი გადაადგილდეს დაკლიკებულ წერტილში
+      state.player.x = Math.max(40, Math.min(gameCanvas.width - 40, cx));
+      state.player.y = Math.max(70, Math.min(gameCanvas.height - 45, cy));
+      soundEngine.step();
+    });
+
+    // =========================================================================
+    // 10. მთავარი ანიმაციური ციკლი (Game Loop)
+    // =========================================================================
+    const ctx = gameCanvas.getContext("2d");
+    let lastTime = performance.now();
+    let stepSoundTimer = 0;
+
+    function update(dt) {
+      let dx = 0;
+      let dy = 0;
+      if (state.keys.left) dx -= 1;
+      if (state.keys.right) dx += 1;
+      if (state.keys.up) dy -= 1;
+      if (state.keys.down) dy += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+        state.player.x = Math.max(36, Math.min(gameCanvas.width - 36, state.player.x + dx * state.player.speed * dt));
+        state.player.y = Math.max(68, Math.min(gameCanvas.height - 42, state.player.y + dy * state.player.speed * dt));
+        state.player.animTick += dt * 10;
+
+        stepSoundTimer -= dt;
+        if (stepSoundTimer <= 0) {
+          soundEngine.step();
+          stepSoundTimer = 0.22;
+        }
+      } else {
+        state.player.animTick = 0;
+      }
+
+      // ნაწილაკების განახლება
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+    }
+
+    function render(now) {
+      const w = gameCanvas.width;
+      const h = gameCanvas.height;
+
+      // პიქსელური ფონი და ბადე
+      ctx.fillStyle = "#0b1329";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(76, 201, 240, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // ბილიკი 5 მითოლოგიურ პერსონაჟს შორის
+      ctx.save();
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = "#4863a8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      LEVELS.forEach((lvl, idx) => {
+        if (idx === 0) ctx.moveTo(lvl.mapPos.x, lvl.mapPos.y);
+        else ctx.lineTo(lvl.mapPos.x, lvl.mapPos.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // ზედა საინფორმაციო ზოლი რუკაზე
+      ctx.fillStyle = "rgba(15, 23, 48, 0.88)";
+      ctx.fillRect(14, 12, w - 28, 34);
+      ctx.strokeStyle = "#3c538c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 12, w - 28, 34);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "bold 14px 'Noto Sans Georgian', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(
+        "ყველა 5 დონე ღიაა • დააჭირე პერსონაჟს, ღილაკებს [1–5] ან მიდი WASD/ისრებით და დააჭირე Space/მოქმედებას",
+        26,
+        34
+      );
+
+      // 5 პერსონაჟის დახატვა რუკაზე
+      const bob = Math.sin(now * 0.005) * 4;
+      LEVELS.forEach((lvl, idx) => {
+        const { x, y } = lvl.mapPos;
+        const done = state.completed[idx];
+        const isCurrent = idx === state.currentLevelIdx;
+
+        // პლატფორმის რგოლი
+        ctx.fillStyle = done ? "rgba(6, 214, 160, 0.2)" : "rgba(76, 201, 240, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 26, 38, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = done ? "#06d6a0" : (isCurrent ? "#ffd166" : lvl.themeColor);
+        ctx.lineWidth = isCurrent ? 3 : 2;
+        ctx.stroke();
+
+        // პერსონაჟის პიქსელ-სპრაიტი
+        const sp = SPRITES[lvl.spriteKey];
+        if (sp) {
+          const sw = sp.rows[0].length * sp.px;
+          const sh = sp.rows.length * sp.px;
+          drawPixelMatrix(ctx, sp.rows, sp.palette, x - sw / 2, y - sh / 2 - 8 + bob, sp.px);
+        }
+
+        // იარლიყი ქვემოთ
+        ctx.fillStyle = "#101a36";
+        ctx.fillRect(x - 74, y + 40, 148, 28);
+        ctx.strokeStyle = done ? "#06d6a0" : "#5572b8";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x - 74, y + 40, 148, 28);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px 'Noto Sans Georgian', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${lvl.num}. ${lvl.character} ${done ? "✓" : ""}`, x, y + 58);
+      });
+
+      // მოთამაშის (კიბერ-მკვლევრის) პიქსელ-სპრაიტი
+      const heroSp = SPRITES.hero;
+      const walkOffset = Math.sin(state.player.animTick) * 3;
+      const hw = heroSp.rows[0].length * heroSp.px;
+      const hh = heroSp.rows.length * heroSp.px;
+      drawPixelMatrix(
+        ctx,
+        heroSp.rows,
+        heroSp.palette,
+        state.player.x - hw / 2,
+        state.player.y - hh / 2 + walkOffset,
+        heroSp.px
+      );
+
+      // ნაწილაკები
+      state.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render(now);
+      requestAnimationFrame(loop);
+    }
+
+    // ინიციალიზაცია
+    loadState();
+    updateHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
